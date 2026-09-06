@@ -227,7 +227,7 @@
 #define RS		15
 
 //CLOCK
-void SOSC_init_8MHz(void)
+static void SOSC_init_8MHz(void)
 {
 	SCG->SOSCDIV = SCG_SOSCDIV_SOSCDIV1(1)|
 				   SCG_SOSCDIV_SOSCDIV2(1);
@@ -240,7 +240,7 @@ void SOSC_init_8MHz(void)
 	while(!(SCG->SOSCCSR & SCG_SOSCCSR_SOSCVLD_MASK));
 }
 
-void SPLL_init_160MHz(void)
+static void SPLL_init_160MHz(void)
 {
 	while(SCG->SPLLCSR & SCG_SPLLCSR_LK_MASK);
 	SCG->SPLLCSR &= ~SCG_SPLLCSR_SPLLEN_MASK;
@@ -256,7 +256,7 @@ void SPLL_init_160MHz(void)
 	while(!(SCG->SPLLCSR & SCG_SPLLCSR_SPLLVLD_MASK));
 }
 
-void NormalRUNmode_80MHz(void)
+static void NormalRUNmode_80MHz(void)
 {
 	SCG->SIRCDIV = SCG_SIRCDIV_SIRCDIV1(1)
 				  |SCG_SIRCDIV_SIRCDIV2(1);
@@ -270,7 +270,7 @@ void NormalRUNmode_80MHz(void)
 }
 
 //ADC
-void ADC0_init(void)
+static void ADC0_init(void)
 {
 	PCC_ADC0 &= ~(1<<CGC_BIT);
 	PCC_ADC0 &= ~((0b111)<<PCS_BITS);
@@ -289,13 +289,13 @@ void ADC0_init(void)
 	ADC0_SC2 &= ~(1<<ADTRG_BIT);
 }
 
-void adc_start(void)
+static void adc_start(void)
 {
 	ADC0_SC1A &= ~((0b111111)<<ADCH_BITS);
 	ADC0_SC1A |= (ADC0_SE4<<ADCH_BITS); //ADC0_SE4 select (channel)
 }
 
-uint32_t read_adc_chx(void)
+static uint32_t read_adc_chx(void)
 {
 	while((ADC0_SC1A & (1<<COCO_BIT))==0){} // ADC value read complete
 
@@ -303,7 +303,7 @@ uint32_t read_adc_chx(void)
 }
 
 //PWM
-void FTM0_PWM(void)
+static void FTM0_PWM(void)
 {
 	//수정필요 led
 	PCC_FTM0 &= ~(1<<CGC_BIT);
@@ -338,7 +338,7 @@ void FTM0_PWM(void)
 }
 
 //LCD
-void delay_ms (uint32_t ms)
+static void delay_ms (uint32_t ms)
 {
 	PCC_LPIT &= ~((0b111)<<PCS_BITS);
 	PCC_LPIT |= ((0b110)<<PCS_BITS);
@@ -355,7 +355,7 @@ void delay_ms (uint32_t ms)
     LPIT_MSR |= 1<<TIF0_BIT; // w1c
 }
 
-void delay_100ns(uint32_t ns)
+static void delay_100ns(uint32_t ns)
 {
 	PCC_LPIT &= ~((0b111)<<PCS_BITS);
 	PCC_LPIT |= ((0b110)<<PCS_BITS);
@@ -372,17 +372,17 @@ void delay_100ns(uint32_t ns)
     LPIT_MSR |= 1<<TIF0_BIT; // w1c
 }
 
-void lcdEN()
+static void lcdEN(void)
 {
 	GPIOD_PSOR |= 1<<EN;
 }
 
-void lcdNEN()
+static void lcdNEN(void)
 {
 	GPIOD_PCOR |= 1<<EN;
 }
 
-void lcdInput(uint16_t data)
+static void lcdInput(uint16_t data)
 {
 	uint16_t data1 = ((uint16_t)data&0xF0)<<(BASE-4);	//D7 ~ 4
 	uint16_t data2 = (((uint16_t)data&0x0F)<<BASE);		//D3 ~ 0
@@ -414,7 +414,7 @@ void lcdInput(uint16_t data)
 	delay_100ns(30);
 }
 
-void lcdTextInput(char data)
+static void lcdTextInput(char data)
 {
 	uint16_t data1 = ((uint16_t)data&0xF0)<<(BASE-4);	//D7 ~ 4
 	uint16_t data2 = (((uint16_t)data&0x0F)<<BASE);		//D3 ~ 0
@@ -444,7 +444,7 @@ void lcdTextInput(char data)
 	delay_100ns(30);
 }
 
-void LCD_init(void)
+static void LCD_init(void)
 {
 	lcdInput(0x28);	//LCD function set
 	delay_100ns(70000);
@@ -471,7 +471,7 @@ void LCD_init(void)
 }
 
 //PORT
-void PORT_init()
+static void PORT_init(void)
 {
 	//PORTA = SWITCH(POWER), BUZZER
 	PCC_PORTA |= (1<<CGC_BIT);
@@ -593,13 +593,13 @@ void PORT_init()
 }
 
 //7SEG
-void set7segmentNumClear()
+static void set7segmentNumClear(void)
 {
 	GPIOB_PCOR |= SEG_A | SEG_B | SEG_C | SEG_D;
 	GPIOD_PCOR |= SEG_E | SEG_F | SEG_G | SEG_DP;
 }
 
-void set7segmentNum0()
+static void set7segmentNum0(void)
 {
 	//SET = SEG_A,B,C,D,E,F
 	GPIOB_PSOR |= SEG_A | SEG_B | SEG_C | SEG_D;
@@ -612,7 +612,7 @@ void set7segmentNum0()
 	GPIOD_PCOR |= SEG_G | SEG_DP;
 }
 
-void set7segmentNum1()
+static void set7segmentNum1(void)
 {
 	//SET = SEG_B,C
 	GPIOB_PSOR |= SEG_B | SEG_C;
@@ -624,7 +624,7 @@ void set7segmentNum1()
 	GPIOD_PCOR |= SEG_E | SEG_F | SEG_G | SEG_DP;
 }
 
-void set7segmentNum2()
+static void set7segmentNum2(void)
 {
 	//SET = SEG_A,B,D,E,G
 	GPIOB_PSOR |= SEG_A | SEG_B | SEG_D;
@@ -636,7 +636,7 @@ void set7segmentNum2()
 	GPIOD_PCOR |= SEG_F | SEG_DP;
 }
 
-void set7segmentNum3()
+static void set7segmentNum3(void)
 {
 	//SET = SEG_A,B,C,D,G
 	GPIOB_PSOR |= SEG_A | SEG_B;
@@ -651,7 +651,7 @@ void set7segmentNum3()
 	GPIOD_PCOR |= SEG_DP;
 }
 
-void set7segmentNum4()
+static void set7segmentNum4(void)
 {
 	//SET = SEG_B,C,F,G
 	GPIOB_PSOR |= SEG_B;
@@ -666,7 +666,7 @@ void set7segmentNum4()
 	GPIOD_PCOR |= SEG_DP;
 }
 
-void set7segmentNum5()
+static void set7segmentNum5(void)
 {
 	//SET = SEG_A,C,D,F,G
 	GPIOB_PSOR |= SEG_A;
@@ -681,7 +681,7 @@ void set7segmentNum5()
 	GPIOD_PCOR |= SEG_DP;
 }
 
-void set7segmentNum6()
+static void set7segmentNum6(void)
 {
 	//SET = SEG_A,C,D,E,F,G
 	GPIOB_PSOR |= SEG_A;
@@ -696,7 +696,7 @@ void set7segmentNum6()
 	GPIOD_PCOR |= SEG_DP;
 }
 
-void set7segmentNum7()
+static void set7segmentNum7(void)
 {
 	//SET = SEG_A,B,C,F
 	GPIOB_PSOR |= SEG_A | SEG_B;
@@ -711,7 +711,7 @@ void set7segmentNum7()
 	GPIOD_PCOR |= SEG_G | SEG_DP;
 }
 
-void set7segmentNum8()
+static void set7segmentNum8(void)
 {
 	//SET = SEG_A,B,C,D,E,F,G
 	GPIOB_PSOR |= SEG_A | SEG_B;
@@ -726,7 +726,7 @@ void set7segmentNum8()
 	GPIOD_PCOR |= SEG_DP;
 }
 
-void set7segmentNum9()
+static void set7segmentNum9(void)
 {
 	//SET = SEG_A,B,C,F,G
 	GPIOB_PSOR |= SEG_A | SEG_B;
@@ -741,7 +741,7 @@ void set7segmentNum9()
 	GPIOD_PCOR |= SEG_DP;
 }
 
-void set7segmentNum(int num)
+static void set7segmentNum(int num)
 {
 	switch(num)
 	{
@@ -780,7 +780,7 @@ void set7segmentNum(int num)
 	}
 }
 
-void displayDigitClear()
+static void displayDigitClear(void)
 {
 	set7segmentNumClear();
 
@@ -788,30 +788,30 @@ void displayDigitClear()
 
 }
 
-void displayDigit3(int num)
+static void displayDigit3(int num)
 {
 	GPIOE_PSOR |= (1<<PTE3);
 
 	set7segmentNum(num);
 }
 
-void displayDigit4(int num)
+static void displayDigit4(int num)
 {
 	GPIOE_PSOR |= (1<<PTE5);
 
 	set7segmentNum(num);
 }
 
-void displayDigit5(int num)
+static void displayDigit5(int num)
 {
 	GPIOE_PSOR |= (1<<PTE1);
 
 	set7segmentNum(num);
 }
 
-void displayDigit(int num)
+static void displayDigit(int num)
 {
-	int num1, num2, num3;
+	uint num1, num2, num3;
 
 	num3 = (num % 1000) / 100;
 	num2 = (num % 100) / 10;
@@ -830,7 +830,7 @@ void displayDigit(int num)
 }
 
 //INTERRUPT
-void NVIC_init_IRQs()
+static void NVIC_init_IRQs(void)
 {
 	NVIC_ICPR1 |= (1<<(59 % 32)) | (1<<(60 % 32)) | (1<<(61 % 32)); //PORT A, B ,C priority = 59, 60, 61
 	NVIC_ISER1 |= (1<<(59 % 32)) | (1<<(60 % 32)) | (1<<(61 % 32));
@@ -840,9 +840,9 @@ void NVIC_init_IRQs()
 }
 
 //FUNCTION
-int pf = 0; //POWER FLAG
+uint pf = 0; //POWER FLAG
 
-void motor(double D)
+static void motor(double D)
 {
 	switch(pf)
 	{
@@ -861,7 +861,7 @@ void motor(double D)
 	}
 }
 
-void velocity(int D)
+static void velocity(int D)
 {
 	switch(pf)
 	{
@@ -883,13 +883,13 @@ void velocity(int D)
 	}
 }
 
-void textClear()
+static void textClear(void)
 {
 	lcdInput(0x01);	//Clear display
 	delay_ms(100);
 }
 
-void textPrint(const char *str) //수정 안되게 하려고 const로 받음
+static void textPrint(const char *str) //수정 안되게 하려고 const로 받음
 {
 	textClear();
 
@@ -900,7 +900,7 @@ void textPrint(const char *str) //수정 안되게 하려고 const로 받음
     }
 }
 
-void Gear()
+static void Gear(void)
 {
 	switch(pf)
 	{
@@ -926,9 +926,9 @@ void Gear()
 	}
 }
 
-void warning(double D2)
+static void warning(double D2)
 {
-	if((pf == 2 | pf == 3) & (D2 > 130)) //Gear D or Gear R
+	if((pf == 2 || pf == 3) && (D2 > 130)) //Gear D or Gear R
 	{
 		GPIOA_PTOR |= 1<<PTA1; //BUZZER ON
 	}
@@ -939,20 +939,20 @@ void warning(double D2)
 }
 
 //INTERRUPT
-void PORTA_IRQHandler() //POWER
+static void PORTA_IRQHandler(void) //POWER
 {
 	if(pf==0) pf = 1;
-	else if(pf!=0) pf = 0;
+	else pf = 0;
 
 	Gear();
 	PORTA_PCR0 |= (1<<ISF_BIT);
 }
 
-void PORTB_IRQHandler()
+static void PORTB_IRQHandler(void)
 {
 	if(pf!=0) //POWER ON
 	{
-		if(PORTB_PCR3 & (1<<ISF_BIT)) pf = 2; //Gear D
+		if(PORTB_PCR3 & (1U<<ISF_BIT)) pf = 2; //Gear D
 		else if(PORTB_PCR1 & (1<<ISF_BIT)) //Gear R
 		{
 			pf = 3;
@@ -967,7 +967,7 @@ void PORTB_IRQHandler()
 	PORTB_PCR1 |= (1<<ISF_BIT);
 }
 
-void PORTC_IRQHandler()
+static void PORTC_IRQHandler(void)
 {
 	if(pf!=0) //POWER ON
 	{
@@ -990,9 +990,6 @@ void PORTC_IRQHandler()
 //MAIN
 int main(void)
 {
-	uint32_t adcResultInMv = 0;
-	double D1, D2 = 0;
-
 	SOSC_init_8MHz();
 	SPLL_init_160MHz();
 	NormalRUNmode_80MHz();
@@ -1009,9 +1006,9 @@ int main(void)
 	{
 		adc_start();
 
-		adcResultInMv = read_adc_chx();  // ADC 값을 읽어옴 (0 ~ 4095)
-		D1 = (adcResultInMv * 85) / 4095;
-		D2 = (adcResultInMv * 150) / 4095;
+		uint32_t adcResultInMv = read_adc_chx();  // ADC 값을 읽어옴 (0 ~ 4095)
+		double D1 = (adcResultInMv * 85) / 4095;
+		double D2 = (adcResultInMv * 150) / 4095;
 
 		motor(D1); //DC MOTOR
 		velocity(D2); //7SEG

@@ -1,0 +1,23 @@
+# cppcheck / MISRA 분석 산출물
+*.dump
+*.ctu-info
+report.txt
+report_misra.txt
+
+# cppcheck addon 스크립트 (cppcheck 설치 시 딸려오는 파일들)
+__init__.py
+cppcheck.py
+cppcheckdata.py
+findcasts.py
+misc.py
+misra.py
+misra_9.py
+naming.py
+namingng.py
+runaddon.py
+threadsafety.py
+y2038.py
+
+# Python 캐시
+__pycache__/
+*.pyc
